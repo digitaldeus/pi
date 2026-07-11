@@ -1,11 +1,11 @@
 {
-	"name": "@earendil-works/pi-coding-agent",
+	"name": "@digitaldeus/gaia-ai",
 	"version": "0.80.6",
 	"lockfileVersion": 3,
 	"requires": true,
 	"packages": {
 		"": {
-			"name": "@earendil-works/pi-coding-agent",
+			"name": "@digitaldeus/gaia-ai",
 			"version": "0.80.6",
 			"license": "MIT",
 			"dependencies": {
@@ -32,7 +32,7 @@
 				"@mariozechner/clipboard": "0.3.9"
 			},
 			"bin": {
-				"pi": "dist/cli.js"
+				"gaia": "dist/cli.js"
 			},
 			"engines": {
 				"node": ">=22.19.0"

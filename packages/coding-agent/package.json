@@ -1,13 +1,14 @@
 {
-	"name": "@earendil-works/pi-coding-agent",
+	"name": "@digitaldeus/gaia-ai",
 	"version": "0.80.6",
-	"description": "Coding agent CLI with read, bash, edit, write tools and session management",
+	"description": "Gaia AI — self-evolving personal agentic OS",
 	"type": "module",
 	"piConfig": {
-		"configDir": ".pi"
+		"name": "gaia",
+		"configDir": ".gaia"
 	},
 	"bin": {
-		"pi": "dist/cli.js"
+		"gaia": "dist/cli.js"
 	},
 	"main": "./dist/index.js",
 	"types": "./dist/index.d.ts",
