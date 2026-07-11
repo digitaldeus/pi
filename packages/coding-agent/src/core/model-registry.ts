@@ -680,11 +680,13 @@ export class ModelRegistry {
 	 * Get API key for a model.
 	 */
 	hasConfiguredAuth(model: Model<Api>): boolean {
-		const providerApiKey = this.providerRequestConfigs.get(model.provider)?.apiKey;
-		return (
-			this.authStorage.hasAuth(model.provider) ||
-			(providerApiKey !== undefined && isConfigValueConfigured(providerApiKey))
-		);
+		const providerConfig = this.providerRequestConfigs.get(model.provider);
+		const providerApiKey = providerConfig?.apiKey;
+		if (this.authStorage.hasAuth(model.provider)) return true;
+		if (providerApiKey !== undefined && isConfigValueConfigured(providerApiKey)) return true;
+		// If the provider has no auth config at all, it means no auth is needed (e.g., local Ollama)
+		if (!providerConfig) return true;
+		return false;
 	}
 
 	private getModelRequestKey(provider: string, modelId: string): string {
