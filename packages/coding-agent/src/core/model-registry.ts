@@ -18,6 +18,7 @@ import {
 	resetApiProviders,
 	type SimpleStreamOptions,
 } from "@earendil-works/pi-ai/compat";
+import { builtinProviders } from "@earendil-works/pi-ai/providers/all";
 import { registerOAuthProvider, resetOAuthProviders } from "@earendil-works/pi-ai/oauth";
 import { existsSync, readFileSync } from "fs";
 import { join } from "path";
@@ -378,8 +379,28 @@ export class ModelRegistry {
 		this.loadModels();
 	}
 
-	static create(authStorage: AuthStorage, modelsJsonPath: string = join(getAgentDir(), "models.json")): ModelRegistry {
-		return new ModelRegistry(authStorage, modelsJsonPath);
+	static async create(authStorage: AuthStorage, modelsJsonPath: string = join(getAgentDir(), "models.json")): Promise<ModelRegistry> {
+		const registry = new ModelRegistry(authStorage, modelsJsonPath);
+		// Trigger dynamic model discovery for built-in providers that support it.
+		// Wait for all discovery calls to complete so models are available immediately.
+		const discoveryPromises: Promise<void>[] = [];
+		for (const provider of builtinProviders()) {
+			if (provider.refreshModels) {
+				discoveryPromises.push(
+					provider.refreshModels().then(() => {
+						const freshModels = provider.getModels() as Model<Api>[];
+						if (freshModels.length > 0) {
+							const withoutOld = registry.models.filter((m) => m.provider !== provider.id);
+							registry.models = [...withoutOld, ...freshModels];
+						}
+					}).catch(() => {
+						// Discovery failed — keep existing models
+					}),
+				);
+			}
+		}
+		await Promise.allSettled(discoveryPromises);
+		return registry;
 	}
 
 	static inMemory(authStorage: AuthStorage): ModelRegistry {
